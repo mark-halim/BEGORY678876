@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>بوابة الأعضاء | BE GORY GYM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Syne:wght@700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="/portal.css">
+</head>
+<body>
+    <div class="login-wrap">
+        <div class="login-card">
+            <div class="logo">
+                <div class="box"><i class="fa-solid fa-dumbbell"></i></div>
+            </div>
+            <h1>بوابة الأعضاء</h1>
+            <p class="sub">سجّل دخولك برقم العضوية (Member ID) الخاص بك</p>
+
+            <form id="loginForm">
+                <label for="memberIdInput">رقم العضوية / ID</label>
+                <input type="password" id="memberIdInput" name="id" placeholder="ادخل الـ ID الخاص بك" autocomplete="off" required>
+
+                <button type="submit" class="btn-primary" id="loginBtn">
+                    <i class="fa-solid fa-right-to-bracket"></i>
+                    <span>تسجيل الدخول</span>
+                </button>
+            </form>
+
+            <div class="error-box" id="errorBox"></div>
+
+            <p style="text-align:center; margin-top: 24px;">
+                <a href="/" class="muted"><i class="fa-solid fa-arrow-right"></i> الرجوع لموقع الجيم</a>
+            </p>
+            <p style="text-align:center; margin-top: 14px; font-size: 11px; color: #555;">
+                تم التطوير بواسطة ENG MARK HALIM
+            </p>
+        </div>
+    </div>
+
+<script>
+const form = document.getElementById('loginForm');
+const btn = document.getElementById('loginBtn');
+const errorBox = document.getElementById('errorBox');
+
+form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    errorBox.classList.remove('show');
+    const id = document.getElementById('memberIdInput').value.trim();
+    if (!id) return;
+
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>جاري التحقق...</span>';
+
+    try {
+        const res = await fetch('/api/auth/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id }),
+        });
+        const data = await res.json();
+
+        if (!res.ok) {
+            errorBox.textContent = data.error === 'Invalid Login' ? 'بيانات الدخول غير صحيحة. تأكد من رقم العضوية.' : (data.error || 'حدث خطأ');
+            errorBox.classList.add('show');
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i><span>تسجيل الدخول</span>';
+            return;
+        }
+
+        window.location.href = data.redirect;
+    } catch (err) {
+        errorBox.textContent = 'تعذر الاتصال بالخادم. حاول مرة أخرى.';
+        errorBox.classList.add('show');
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i><span>تسجيل الدخول</span>';
+    }
+});
+</script>
+</body>
+</html>

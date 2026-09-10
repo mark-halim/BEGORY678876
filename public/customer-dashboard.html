@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لوحة العضو | BE GORY GYM</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Syne:wght@700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="/portal.css">
+</head>
+<body>
+    <header class="topbar container">
+        <a href="/" class="brand">
+            <div class="box"><i class="fa-solid fa-dumbbell"></i></div>
+            <span>BE GORY <span style="color:var(--primary)">GYM</span></span>
+        </a>
+        <button class="logout-btn" id="logoutBtn"><i class="fa-solid fa-right-from-bracket"></i> تسجيل الخروج</button>
+    </header>
+
+    <main class="page container" id="app" style="display:none">
+        <h2 class="section-title">أهلاً بك، <span id="memberName">...</span></h2>
+
+        <div class="grid grid-2" style="margin-bottom: 24px;">
+            <div class="card">
+                <h3>بيانات العضوية</h3>
+                <div style="display:flex; gap:20px; align-items:flex-start; margin-top: 14px; flex-wrap:wrap;">
+                    <div class="avatar-wrap">
+                        <div class="avatar-circle" id="avatarCircle">
+                            <i class="fa-solid fa-user placeholder-icon" id="avatarPlaceholder"></i>
+                            <img id="avatarImg" style="display:none">
+                        </div>
+                        <div class="avatar-actions">
+                            <button class="btn-sm" id="uploadPhotoBtn"><i class="fa-solid fa-camera"></i> رفع صورة</button>
+                            <button class="btn-sm danger" id="removePhotoBtn" style="display:none"><i class="fa-solid fa-trash"></i></button>
+                        </div>
+                        <input type="file" id="photoInput" accept="image/png,image/jpeg,image/webp" style="display:none">
+                    </div>
+                    <div style="flex:1; min-width:180px; font-size: .95rem; line-height: 2.1;">
+                        <div><span class="muted">رقم العضوية:</span> <strong id="mMemberId"></strong></div>
+                        <div><span class="muted">الاسم:</span> <strong id="mName"></strong></div>
+                        <div><span class="muted">الهاتف:</span> <strong id="mPhone"></strong></div>
+                        <div><span class="muted">الباقة:</span> <strong id="mPackage"></strong></div>
+                        <div><span class="muted">تاريخ البداية:</span> <strong id="mStart"></strong></div>
+                        <div><span class="muted">تاريخ النهاية:</span> <strong id="mEnd"></strong></div>
+                        <div id="mNotesRow" style="display:none"><span class="muted">ملاحظات:</span> <strong id="mNotes"></strong></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" style="display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;">
+                <h3>حالة الاشتراك</h3>
+                <div style="margin: 10px 0" id="mStatusBadge"></div>
+                <div class="stat red" id="mRemaining" style="font-size: 3rem;">--</div>
+                <div class="muted">يوم متبقي</div>
+            </div>
+        </div>
+
+        <div class="card" style="margin-bottom: 24px;">
+            <h2 class="section-title">برنامجي التدريبي</h2>
+            <div class="program-box" id="programBox">لسه مفيش برنامج تدريبي متحدد من الإدارة.</div>
+        </div>
+
+        <div class="grid grid-2">
+            <div class="card">
+                <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom: 16px;">
+                    <h2 class="section-title" style="margin:0;">سجل التمارين</h2>
+                    <button class="btn-sm" style="background:var(--primary); border-color:var(--primary);" id="openAddWorkoutBtn"><i class="fa-solid fa-plus"></i> إضافة تمرين</button>
+                </div>
+                <div style="overflow-x:auto;">
+                    <table>
+                        <thead>
+                            <tr><th>التمرين</th><th>الوزن</th><th>Sets</th><th>Reps</th><th>التاريخ</th><th></th></tr>
+                        </thead>
+                        <tbody id="workoutTableBody"></tbody>
+                    </table>
+                    <div class="empty-state" id="workoutEmptyState" style="display:none;">
+                        <i class="fa-solid fa-dumbbell" style="font-size:2rem; margin-bottom:10px; display:block;"></i>
+                        لا يوجد تمارين مسجلة بعد
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3 style="margin-bottom:16px;">آخر وزن مسجل لكل تمرين</h3>
+                <div id="lastWeightsList" style="display:flex; flex-direction:column; gap:10px;"></div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Add Workout Modal -->
+    <div class="modal-overlay" id="workoutModal">
+        <div class="modal-box">
+            <h2>تسجيل تمرين جديد</h2>
+            <form id="workoutForm">
+                <div class="form-row">
+                    <label>اسم التمرين</label>
+                    <input type="text" id="wExercise" placeholder="مثال: Bench Press" required>
+                </div>
+                <div class="form-grid-2">
+                    <div class="form-row">
+                        <label>الوزن (كجم)</label>
+                        <input type="number" id="wWeight" step="0.5" min="0" required>
+                    </div>
+                    <div class="form-row">
+                        <label>التاريخ</label>
+                        <input type="date" id="wDate" required>
+                    </div>
+                </div>
+                <div class="form-grid-2">
+                    <div class="form-row">
+                        <label>Sets</label>
+                        <input type="number" id="wSets" min="1" required>
+                    </div>
+                    <div class="form-row">
+                        <label>Reps</label>
+                        <input type="number" id="wReps" min="1" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <label>ملاحظات (اختياري)</label>
+                    <textarea id="wNotes" rows="2"></textarea>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-secondary" id="cancelWorkoutBtn">إلغاء</button>
+                    <button type="submit" class="btn-primary">حفظ التمرين</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+<script>
+const $ = (s, r=document) => r.querySelector(s);
+
+let me = null;
+
+function showToast(msg) {
+    const t = $('#toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+async function api(url, options = {}) {
+    const res = await fetch(url, {
+        headers: { 'Content-Type': 'application/json' },
+        ...options,
+    });
+    if (res.status === 401) {
+        window.location.href = '/portal-login.html';
+        throw new Error('unauthorized');
+    }
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || 'Request failed');
+    return data;
+}
+
+function statusLabel(status) {
+    if (status === 'ACTIVE') return { text: 'نشط', cls: 'status-ACTIVE' };
+    if (status === 'EXPIRED') return { text: 'منتهي', cls: 'status-EXPIRED' };
+    return { text: 'قارب على الانتهاء', cls: 'status-EXPIRING_SOON' };
+}
+
+async function loadProfile() {
+    me = await api('/api/members/me');
+    $('#memberName').textContent = me.name;
+    $('#mMemberId').textContent = me.memberId;
+    $('#mName').textContent = me.name;
+    $('#mPhone').textContent = me.phone;
+    $('#mPackage').textContent = me.package;
+    $('#mStart').textContent = me.startDate;
+    $('#mEnd').textContent = me.endDate;
+    if (me.notes) {
+        $('#mNotesRow').style.display = 'block';
+        $('#mNotes').textContent = me.notes;
+    }
+
+    const s = statusLabel(me.status);
+    $('#mStatusBadge').innerHTML = `<span class="status-badge ${s.cls}">${s.text}</span>`;
+    $('#mRemaining').textContent = me.remainingDays >= 0 ? me.remainingDays : 0;
+    $('#mRemaining').className = 'stat ' + (me.status === 'ACTIVE' ? 'red' : me.status === 'EXPIRING_SOON' ? 'yellow' : 'red');
+
+    renderAvatar(me.profilePhoto);
+    $('#programBox').textContent = me.assignedProgram && me.assignedProgram.trim()
+        ? me.assignedProgram
+        : 'لسه مفيش برنامج تدريبي متحدد من الإدارة.';
+}
+
+function renderAvatar(photoDataUrl) {
+    const img = $('#avatarImg');
+    const placeholder = $('#avatarPlaceholder');
+    const removeBtn = $('#removePhotoBtn');
+    if (photoDataUrl) {
+        img.src = photoDataUrl;
+        img.style.display = 'block';
+        placeholder.style.display = 'none';
+        removeBtn.style.display = 'inline-flex';
+    } else {
+        img.style.display = 'none';
+        placeholder.style.display = 'block';
+        removeBtn.style.display = 'none';
+    }
+}
+
+async function loadWorkouts() {
+    const { history, lastWeightByExercise } = await api('/api/workouts');
+
+    const tbody = $('#workoutTableBody');
+    tbody.innerHTML = '';
+    $('#workoutEmptyState').style.display = history.length ? 'none' : 'block';
+
+    for (const w of history) {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td>${escapeHtml(w.exerciseName)}</td>
+            <td>${w.weight} كجم</td>
+            <td>${w.sets}</td>
+            <td>${w.reps}</td>
+            <td>${w.date}</td>
+            <td><button class="btn-sm danger" onclick="deleteWorkout('${w.id}')"><i class="fa-solid fa-trash"></i></button></td>
+        `;
+        tbody.appendChild(tr);
+    }
+
+    const list = $('#lastWeightsList');
+    list.innerHTML = '';
+    const entries = Object.entries(lastWeightByExercise);
+    if (!entries.length) {
+        list.innerHTML = '<div class="muted">لا توجد بيانات بعد</div>';
+    }
+    for (const [exercise, weight] of entries) {
+        const row = document.createElement('div');
+        row.style.cssText = 'display:flex; justify-content:space-between; padding:10px 12px; background:var(--dark-900); border-radius:10px; border:1px solid #1c1c22;';
+        row.innerHTML = `<span>${escapeHtml(exercise)}</span><strong style="color:var(--primary)">${weight} كجم</strong>`;
+        list.appendChild(row);
+    }
+}
+
+function escapeHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+}
+
+window.deleteWorkout = async function (id) {
+    if (!confirm('هل تريد حذف هذا التمرين؟')) return;
+    try {
+        await api('/api/workouts/' + id, { method: 'DELETE' });
+        showToast('تم حذف التمرين');
+        loadWorkouts();
+    } catch (e) {
+        showToast(e.message);
+    }
+};
+
+const modal = $('#workoutModal');
+$('#openAddWorkoutBtn').addEventListener('click', () => {
+    $('#wDate').value = new Date().toISOString().slice(0, 10);
+    modal.classList.add('show');
+});
+$('#cancelWorkoutBtn').addEventListener('click', () => modal.classList.remove('show'));
+modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('show'); });
+
+$('#workoutForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    try {
+        await api('/api/workouts', {
+            method: 'POST',
+            body: JSON.stringify({
+                exerciseName: $('#wExercise').value.trim(),
+                weight: parseFloat($('#wWeight').value),
+                sets: parseInt($('#wSets').value, 10),
+                reps: parseInt($('#wReps').value, 10),
+                date: $('#wDate').value,
+                notes: $('#wNotes').value.trim(),
+            }),
+        });
+        modal.classList.remove('show');
+        e.target.reset();
+        showToast('تم تسجيل التمرين بنجاح');
+        loadWorkouts();
+    } catch (err) {
+        showToast(err.message);
+    }
+});
+
+$('#logoutBtn').addEventListener('click', async () => {
+    await api('/api/auth/logout', { method: 'POST' });
+    window.location.href = '/portal-login.html';
+});
+
+// -----------------------------
+// Profile photo upload
+// -----------------------------
+function resizeImageToDataUrl(file, maxDim = 500, quality = 0.82) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('تعذر قراءة الملف'));
+        reader.onload = () => {
+            const img = new Image();
+            img.onerror = () => reject(new Error('الملف مش صورة صالحة'));
+            img.onload = () => {
+                let { width, height } = img;
+                if (width > height && width > maxDim) {
+                    height = Math.round(height * (maxDim / width));
+                    width = maxDim;
+                } else if (height > maxDim) {
+                    width = Math.round(width * (maxDim / height));
+                    height = maxDim;
+                }
+                const canvas = document.createElement('canvas');
+                canvas.width = width;
+                canvas.height = height;
+                canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+                resolve(canvas.toDataURL('image/jpeg', quality));
+            };
+            img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+    });
+}
+
+$('#uploadPhotoBtn').addEventListener('click', () => $('#photoInput').click());
+
+$('#photoInput').addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
+        showToast('الصورة لازم تكون PNG أو JPEG أو WEBP');
+        e.target.value = '';
+        return;
+    }
+    try {
+        const dataUrl = await resizeImageToDataUrl(file);
+        const updated = await api('/api/members/me/photo', {
+            method: 'PUT',
+            body: JSON.stringify({ photo: dataUrl }),
+        });
+        renderAvatar(updated.profilePhoto);
+        showToast('تم رفع الصورة بنجاح');
+    } catch (err) {
+        showToast(err.message || 'تعذر رفع الصورة');
+    } finally {
+        e.target.value = '';
+    }
+});
+
+$('#removePhotoBtn').addEventListener('click', async () => {
+    if (!confirm('هل تريد حذف صورتك الشخصية؟')) return;
+    try {
+        const updated = await api('/api/members/me/photo', { method: 'DELETE' });
+        renderAvatar(updated.profilePhoto);
+        showToast('تم حذف الصورة');
+    } catch (err) {
+        showToast(err.message);
+    }
+});
+
+(async function init() {
+    try {
+        await loadProfile();
+        await loadWorkouts();
+        $('#app').style.display = 'block';
+    } catch (e) {
+        // redirected already on 401
+    }
+})();
+</script>
+</body>
+</html>

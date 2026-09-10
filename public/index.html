@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BE GORY GYM | Build Your Body. Build Your Power.</title>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Oswald:wght@500;700&family=Syne:wght@700;800;900&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#FF1E27',
+                        'primary-dark': '#C7000A',
+                        'primary-glow': 'rgba(255, 30, 39, 0.45)',
+                        dark: {
+                            900: '#070708',
+                            800: '#0F0F12',
+                            700: '#17171C',
+                            600: '#23232A'
+                        }
+                    },
+                    fontFamily: {
+                        cairo: ['Cairo', 'sans-serif'],
+                        oswald: ['Oswald', 'sans-serif'],
+                        syne: ['Syne', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #070708;
+            color: #FFFFFF;
+            overflow-x: hidden;
+        }
+
+        .font-brand { font-family: 'Syne', sans-serif; }
+        .font-display { font-family: 'Oswald', 'Cairo', sans-serif; }
+
+        .text-glow { text-shadow: 0 0 20px rgba(255, 30, 39, 0.6); }
+        .box-glow { box-shadow: 0 0 35px -5px rgba(255, 30, 39, 0.35); }
+        .box-glow-hover:hover { box-shadow: 0 0 45px 0 rgba(255, 30, 39, 0.5); }
+
+        .bg-grid-pattern {
+            background-image: linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                              linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+
+        .red-gradient-text {
+            background: linear-gradient(135deg, #FFFFFF 20%, #FF1E27 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .clip-slant { clip-path: polygon(0 0, 100% 4%, 100% 100%, 0 96%); }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #070708; }
+        ::-webkit-scrollbar-thumb { background: #FF1E27; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #C7000A; }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+
+        html { scroll-padding-top: 88px; }
+        body { min-height: 100vh; }
+        .animate-fade-in { animation: fadeIn .35s ease-out both; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .counter-value { font-variant-numeric: tabular-nums; }
+        .nav-scrolled {
+            background: rgba(7, 7, 8, .96) !important;
+            box-shadow: 0 10px 35px rgba(0,0,0,.25);
+        }
+        .mobile-open { max-height: 520px; opacity: 1; }
+
+        /* Subtle animated glow ring on the featured (Pro) plan */
+        .pro-card-border {
+            position: relative;
+        }
+        .pro-card-border::before {
+            content: '';
+            position: absolute;
+            inset: -2px;
+            border-radius: 1.5rem;
+            padding: 2px;
+            background: linear-gradient(135deg, #FF1E27, #FFB020, #FF1E27);
+            background-size: 200% 200%;
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            animation: gradientShift 4s ease infinite;
+            pointer-events: none;
+            z-index: -1;
+        }
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        /* Soft floating animation for hero badge */
+        @keyframes floatUp {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+        .float-badge { animation: floatUp 3.5s ease-in-out infinite; }
+
+        /* Feature card icon pulse on hover handled via group utilities already */
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                scroll-behavior: auto !important;
+                animation-duration: .01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: .01ms !important;
+            }
+            .reveal { opacity: 1; transform: none; }
+        }
+    </style>
+</head>
+<body class="bg-dark-900 text-white selection:bg-primary selection:text-white">
+
+    <!-- Top Glow Ambience -->
+    <div class="fixed top-0 left-1/2 -translate-x-1/2 w-[800px] h-[350px] bg-primary/15 blur-[140px] pointer-events-none -z-10 rounded-full"></div>
+
+    <!-- Navigation Bar -->
+    <header class="fixed top-0 left-0 right-0 z-50 transition-all duration-300 backdrop-blur-md bg-dark-900/85 border-b border-white/5" id="navbar">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+
+            <a href="#" class="flex items-center gap-3 group">
+                <div class="w-11 h-11 bg-primary rounded-lg flex items-center justify-center transform -skew-x-12 group-hover:scale-105 transition-transform shadow-lg shadow-primary/40">
+                    <i class="fa-solid fa-dumbbell text-white text-xl transform skew-x-12"></i>
+                </div>
+                <div class="flex flex-col">
+                    <span class="font-brand font-black text-2xl tracking-wider text-white flex items-center gap-1">
+                        BE GORY <span class="text-primary font-black">GYM</span>
+                    </span>
+                    <span class="text-[10px] tracking-[0.3em] text-neutral-400 font-bold uppercase -mt-1 font-display">UNLEASH THE BEAST</span>
+                </div>
+            </a>
+
+            <nav class="hidden md:flex items-center gap-8 font-semibold text-sm">
+                <a href="#hero" class="text-white hover:text-primary transition-colors">الرئيسية</a>
+                <a href="#about" class="text-neutral-300 hover:text-primary transition-colors">عن الجيم</a>
+                <a href="#features" class="text-neutral-300 hover:text-primary transition-colors">المميزات</a>
+                <a href="#plans" class="text-neutral-300 hover:text-primary transition-colors">باقات الاشتراك</a>
+                <a href="#bmi" class="text-neutral-300 hover:text-primary transition-colors">حاسبة السعرات</a>
+                <a href="#contact" class="text-neutral-300 hover:text-primary transition-colors">تواصل معنا</a>
+                <a href="/portal-login.html" class="text-neutral-300 hover:text-primary transition-colors flex items-center gap-1.5"><i class="fa-solid fa-user-lock text-xs"></i>بوابة الأعضاء</a>
+            </nav>
+
+            <div class="hidden sm:flex items-center gap-4">
+                <a href="#plans" class="relative group overflow-hidden rounded-md px-6 py-2.5 font-bold text-sm bg-primary text-white tracking-wide transition-all duration-300 hover:bg-primary-dark shadow-lg shadow-primary/30 flex items-center gap-2">
+                    <span>انضم الآن</span>
+                    <i class="fa-solid fa-arrow-left text-xs transition-transform group-hover:-translate-x-1"></i>
+                </a>
+            </div>
+
+            <button id="mobileMenuBtn" class="md:hidden text-2xl text-white hover:text-primary transition-colors focus:outline-none" aria-label="Toggle Menu">
+                <i class="fa-solid fa-bars-staggered"></i>
+            </button>
+        </div>
+
+        <div id="mobileMenu" class="hidden md:hidden bg-dark-800 border-b border-neutral-800 px-6 py-6 transition-all duration-300">
+            <div class="flex flex-col gap-4 font-semibold text-base">
+                <a href="#hero" class="mobile-link text-white hover:text-primary">الرئيسية</a>
+                <a href="#about" class="mobile-link text-neutral-300 hover:text-primary">عن الجيم</a>
+                <a href="#features" class="mobile-link text-neutral-300 hover:text-primary">المميزات</a>
+                <a href="#plans" class="mobile-link text-neutral-300 hover:text-primary">باقات الاشتراك</a>
+                <a href="#bmi" class="mobile-link text-neutral-300 hover:text-primary">حاسبة السعرات</a>
+                <a href="#contact" class="mobile-link text-neutral-300 hover:text-primary">تواصل معنا</a>
+                <a href="/portal-login.html" class="mobile-link text-neutral-300 hover:text-primary flex items-center gap-1.5"><i class="fa-solid fa-user-lock text-xs"></i>بوابة الأعضاء</a>
+                <a href="#plans" class="mobile-link mt-2 w-full text-center bg-primary py-3 rounded-md text-white font-bold">انضم الآن</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section id="hero" class="relative min-h-screen flex items-center justify-center pt-24 pb-16 px-4 bg-grid-pattern overflow-hidden">
+
+        <div class="absolute inset-0 z-0">
+            <img src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?q=80&w=1920&auto=format&fit=crop"
+                 alt="Gym Training Atmosphere"
+                 class="w-full h-full object-cover object-center opacity-25 filter grayscale contrast-125 scale-105 transform animate-pulse duration-1000">
+            <div class="absolute inset-0 bg-gradient-to-t from-dark-900 via-dark-900/80 to-transparent"></div>
+            <div class="absolute inset-0 bg-gradient-to-r from-dark-900 via-transparent to-dark-900"></div>
+        </div>
+
+        <div class="relative z-10 max-w-5xl mx-auto text-center reveal">
+            <div class="float-badge inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-neutral-900/80 border border-primary/40 text-primary text-xs sm:text-sm font-bold uppercase tracking-widest mb-6 backdrop-blur-md shadow-inner">
+                <span class="w-2 h-2 rounded-full bg-primary animate-ping"></span>
+                THE ULTIMATE FITNESS EXPERIENCE
+            </div>
+
+            <h1 class="font-brand font-black text-4xl sm:text-6xl md:text-8xl tracking-tight uppercase leading-none mb-6">
+                BE GORY <span class="text-primary text-glow">GYM</span>
+            </h1>
+
+            <p class="font-display font-bold text-xl sm:text-3xl md:text-4xl tracking-widest text-neutral-200 mb-8 uppercase">
+                BUILD YOUR BODY. <span class="text-primary underline decoration-primary/40 underline-offset-8">BUILD YOUR POWER.</span>
+            </p>
+
+            <p class="max-w-2xl mx-auto text-neutral-400 text-base sm:text-lg mb-10 leading-relaxed font-normal">
+             . بيئة تدريبية احترافية مجهزة بأحدث أجهزة كمال الأجسام واللياقة البدنية وتحت إشراف نخبة من أفضل المدربين.
+            </p>
+
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-6">
+                <a href="#plans" class="w-full sm:w-auto px-9 py-4 rounded-md bg-primary hover:bg-primary-dark text-white font-black text-lg tracking-wider transition-all transform hover:-translate-y-1 shadow-xl shadow-primary/30 flex items-center justify-center gap-3">
+                    <span>JOIN NOW • اشترك الآن</span>
+                    <i class="fa-solid fa-bolt text-yellow-300"></i>
+                </a>
+                <a href="#about" class="w-full sm:w-auto px-9 py-4 rounded-md bg-dark-700/80 hover:bg-neutral-800 text-white font-bold text-lg border border-neutral-700 hover:border-neutral-500 transition-all flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-play text-xs text-primary"></i>
+                    <span>اكتشف الجيم</span>
+                </a>
+            </div>
+
+            <div class="mt-16 grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-8 pt-10 border-t border-neutral-800/80">
+                <div class="p-4 rounded-xl bg-dark-800/50 border border-neutral-800 backdrop-blur-sm hover:border-primary/50 transition-colors">
+                    <div class="font-brand text-3xl sm:text-4xl font-black text-white counter-value" data-counter="100" data-prefix="+">0</div>
+                    <div class="text-xs sm:text-sm text-neutral-400 font-semibold mt-1">عضو نشط</div>
+                </div>
+                <div class="p-4 rounded-xl bg-dark-800/50 border border-neutral-800 backdrop-blur-sm hover:border-primary/50 transition-colors">
+                    <div class="font-brand text-3xl sm:text-4xl font-black text-primary counter-value" data-counter="2" data-prefix="+">0</div>
+                    <div class="text-xs sm:text-sm text-neutral-400 font-semibold mt-1">مدرب محترف</div>
+                </div>
+                <div class="p-4 rounded-xl bg-dark-800/50 border border-neutral-800 backdrop-blur-sm hover:border-primary/50 transition-colors">
+                    <div class="font-brand text-3xl sm:text-4xl font-black text-white counter-value" data-counter="30" data-prefix="+">0</div>
+                    <div class="text-xs sm:text-sm text-neutral-400 font-semibold mt-1">جهاز تدريبي حديث</div>
+                </div>
+                <div class="p-4 rounded-xl bg-dark-800/50 border border-neutral-800 backdrop-blur-sm hover:border-primary/50 transition-colors">
+                    <div class="font-brand text-3xl sm:text-4xl font-black text-primary">24/7</div>
+                    <div class="text-xs sm:text-sm text-neutral-400 font-semibold mt-1">طاقة بلا توقف</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="py-24 px-4 sm:px-6 lg:px-8 relative bg-dark-800/60 border-y border-neutral-800">
+        <div class="max-w-7xl mx-auto">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+
+                <div class="lg:col-span-5 relative reveal">
+                    <div class="relative mx-auto max-w-md">
+                        <div class="absolute -inset-2 bg-gradient-to-r from-primary to-orange-600 rounded-2xl blur-lg opacity-30"></div>
+                        <div class="relative rounded-2xl overflow-hidden border border-neutral-700 bg-dark-900 shadow-2xl">
+                            <img src="https://images.unsplash.com/photo-1517838277536-f5f99be501cd?q=80&w=900&auto=format&fit=crop"
+                                 alt="Gym Atmosphere BE GORY"
+                                 class="w-full h-[450px] object-cover object-center filter contrast-110">
+                            <div class="absolute bottom-0 inset-x-0 p-6 bg-gradient-to-t from-black via-black/80 to-transparent">
+                                <span class="text-primary font-bold text-xs uppercase tracking-wider block mb-1">BE GORY PHILOSOPHY</span>
+                                <h3 class="text-xl font-black text-white">هتعمل نسخه اقوي منك بكتير جدا</h3>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-7 space-y-6 reveal">
+                    <div class="inline-flex items-center gap-2 text-primary font-bold text-sm tracking-wider uppercase">
+                        <i class="fa-solid fa-fire"></i>
+                        <span>عن BE GORY GYM</span>
+                    </div>
+
+                    <h2 class="text-3xl sm:text-5xl font-black tracking-tight text-white leading-tight">
+                        لسنا مجرد صالة ألعاب رياضية، نحن <span class="text-primary">مجتمع بيحب ربنا جدا و بيحاول يكون اقوي نسخه    </span>.
+                    </h2>
+<p class="text-neutral-300 text-base sm:text-lg leading-relaxed">
+    تأسس <strong>BE GORY GYM</strong> انطلاقًا من رؤية واضحة تهدف إلى تعزيز مفهوم الرياضة وأهميتها كجزء أساسي من نمط الحياة اليومية، لما لها من دور فعّال في تحسين الصحة البدنية، ورفع مستوى اللياقة، وتعزيز الانضباط والثقة بالنفس.
+    <br><br>
+
+    نحرص على توفير بيئة رياضية متكاملة تجمع بين
+    <strong>التجهيزات المناسبة، الأجواء المحفزة، والاهتمام باحتياجات كل متدرب</strong>،
+    بما يساعده على الوصول إلى أهدافه بكفاءة، سواء كان هدفه
+    <strong>زيادة الكتلة العضلية، خفض نسبة الدهون، تحسين اللياقة البدنية، أو تطوير الأداء البدني بشكل عام</strong>.
+    <br><br>
+
+    وفي <strong>BE GORY GYM</strong> نؤمن بأن بناء الجسم لا يقتصر على المظهر الخارجي، بل يمثل رحلة من الالتزام والاستمرارية وتطوير الذات، ولذلك نسعى إلى تقديم تجربة رياضية تساعد كل عضو على بناء عادات صحية وتحقيق تطور ملموس ومستدام.
+    <br><br>
+
+    <span class="block border-r-4 border-yellow-500 pr-4 italic text-neutral-200">
+        «لأَنَّ الرِّيَاضَةَ الْجَسَدِيَّةَ نَافِعَةٌ لِقَلِيلٍ، وَأَمَّا التَّقْوَى فَنَافِعَةٌ لِكُلِّ شَيْءٍ»
+        <br>
+        <strong class="not-italic text-yellow-500">١ تيموثاوس ٤:٨</strong>
+    </span>
+
+    <br>
+
+    ومن خلال هذه الرؤية، يهدف <strong>BE GORY GYM</strong> إلى أن يكون أكثر من مجرد صالة رياضية؛ بل مساحة متكاملة لدعم الأفراد في رحلتهم نحو
+    <strong>صحة أفضل، لياقة أعلى، وانضباط أقوى</strong>.
+</p>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4">
+                        <div class="flex items-start gap-3 p-3.5 rounded-lg bg-dark-700/50 border border-neutral-700/70 hover:border-primary/40 transition-colors">
+                            <i class="fa-solid fa-circle-check text-primary text-xl mt-0.5"></i>
+                            <div>
+                                <h4 class="font-bold text-white text-base">معدات بمعايير أولمبية</h4>
+                                <p class="text-xs text-neutral-400 mt-0.5">أحدث الأجهزة لاستهداف العضلات بأمان كامل.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-3 p-3.5 rounded-lg bg-dark-700/50 border border-neutral-700/70 hover:border-primary/40 transition-colors">
+                            <i class="fa-solid fa-circle-check text-primary text-xl mt-0.5"></i>
+                            <div>
+                                <h4 class="font-bold text-white text-base">برامج غذائية مخصصة</h4>
+                                <p class="text-xs text-neutral-400 mt-0.5">خطط دقيقة تناسب طبيعة جسمك وهدفك.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pt-4">
+                        <a href="#plans" class="inline-flex items-center gap-3 px-8 py-3.5 rounded-md bg-white hover:bg-neutral-200 text-dark-900 font-black text-sm uppercase tracking-wider transition-all">
+                            <span>استكشف الباقات المتاحة</span>
+                            <i class="fa-solid fa-arrow-left"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="py-24 px-4 sm:px-6 lg:px-8 bg-dark-900 relative">
+        <div class="max-w-7xl mx-auto">
+
+            <div class="text-center max-w-3xl mx-auto mb-16 reveal">
+                <span class="text-primary font-bold text-sm tracking-widest uppercase">OUR ADVANTAGES</span>
+                <h2 class="text-3xl sm:text-5xl font-black mt-2 mb-4 tracking-tight">لماذا يختار الرياضيون <span class="text-primary">BE GORY</span>؟</h2>
+                <p class="text-neutral-400 text-base">نقدم لك كل الأدوات والخبرات التي تضمن تحقيق هدفك في أقصر فترة زمنية.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+
+                <div class="group p-8 rounded-2xl bg-dark-800 border border-neutral-800 hover:border-primary transition-all duration-300 hover:-translate-y-2 box-glow-hover reveal">
+                    <div class="w-14 h-14 rounded-xl bg-primary/10 border border-primary/30 flex items-center justify-center text-primary text-2xl mb-6 group-hover:bg-primary group-hover:text-white transition-all">
+                        <i class="fa-solid fa-dumbbell"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3 text-white">Modern Equipment</h3>
+                    <p class="text-neutral-400 text-sm leading-relaxed">
+                        أحدث أجهزة الحديد والكارديو المستوردة المصممة بحركات ميكانيكية دقيقة لحماية المفاصل وتحقيق أقصى ضخ عضلي.
+                    </p>
+                </div>
+
+                <div class="group p-8 rounded-2xl bg-dark-800 border border-neutral-800 hover:border-primary transition-all duration-300 hover:-translate-y-2 box-glow-hover reveal">
+                    <div class="w-14 h-14 rounded-xl bg-primary/10 border border-primary/30 flex items-center justify-center text-primary text-2xl mb-6 group-hover:bg-primary group-hover:text-white transition-all">
+                        <i class="fa-solid fa-user-ninja"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3 text-white">Professional Trainers</h3>
+                    <p class="text-neutral-400 text-sm leading-relaxed">
+                        كادر تدريبي معتمد دوليًا متواجد دائمًا لتوجيهك وتصحيح التكنيك وتوفير الدعم والتحفيز المستمر.
+                    </p>
+                </div>
+
+                <div class="group p-8 rounded-2xl bg-dark-800 border border-neutral-800 hover:border-primary transition-all duration-300 hover:-translate-y-2 box-glow-hover reveal">
+                    <div class="w-14 h-14 rounded-xl bg-primary/10 border border-primary/30 flex items-center justify-center text-primary text-2xl mb-6 group-hover:bg-primary group-hover:text-white transition-all">
+                        <i class="fa-solid fa-calendar-check"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3 text-white">Flexible Memberships</h3>
+                    <p class="text-neutral-400 text-sm leading-relaxed">
+                        باقات اشتراك مرنة وعادلة تبدأ من 200 جنيه فقط لتلائم روتين يومك وميزانيتك دون أي التزامات معقدة.
+                    </p>
+                </div>
+
+                <div class="group p-8 rounded-2xl bg-dark-800 border border-neutral-800 hover:border-primary transition-all duration-300 hover:-translate-y-2 box-glow-hover reveal">
+                    <div class="w-14 h-14 rounded-xl bg-primary/10 border border-primary/30 flex items-center justify-center text-primary text-2xl mb-6 group-hover:bg-primary group-hover:text-white transition-all">
+                        <i class="fa-solid fa-clipboard-list"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3 text-white">Workout Programs</h3>
+                    <p class="text-neutral-400 text-sm leading-relaxed">
+                        برامج تدريبية وجداول دقيقة لزيادة الحجم، التنشيف، أو رفع اللياقة مبنية على أسس علمية ونتائج حقيقية.
+                    </p>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Pricing / Membership Packages -->
+    <section id="plans" class="py-24 px-4 sm:px-6 lg:px-8 bg-dark-800/90 relative overflow-hidden">
+
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-primary/10 blur-[160px] pointer-events-none rounded-full"></div>
+
+        <div class="max-w-7xl mx-auto relative z-10">
+
+            <div class="text-center max-w-3xl mx-auto mb-16 reveal">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-primary/20 text-primary font-bold text-xs uppercase tracking-widest mb-3">
+                    MEMBERSHIP PLANS
+                </div>
+                <h2 class="text-3xl sm:text-5xl font-black tracking-tight mb-4 text-white">
+                    اختر الباقة المناسبة <span class="text-primary">لهدفك</span>
+                </h2>
+                <p class="text-neutral-400 text-base max-w-xl mx-auto">
+                    أسعار شفافة وباقات مصممة لتمنحك أفضل قيمة تدريبية بأعلى جودة.
+                </p>
+            </div>
+
+            <!-- Cards Grid: Pro (200) / Premium (250) -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch pt-4 max-w-4xl mx-auto">
+
+                <!-- CARD: Pro Plan (200 EGP) -->
+                <div class="pro-card-border relative rounded-3xl bg-gradient-to-b from-dark-700 to-dark-900 p-8 flex flex-col justify-between shadow-2xl box-glow reveal z-20">
+
+                    <div class="absolute -top-4 right-1/2 translate-x-1/2 px-5 py-1.5 rounded-full bg-primary text-white font-black text-xs uppercase tracking-wider shadow-lg flex items-center gap-1.5 whitespace-nowrap">
+                        <i class="fa-solid fa-star text-[10px]"></i>
+                        <span>الأكثر اختياراً • MOST POPULAR</span>
+                    </div>
+
+                    <div>
+                        <div class="flex items-center justify-between mb-4 mt-2">
+                            <span class="font-bold text-xl text-white">Pro Plan</span>
+                            <span class="px-3 py-1 text-xs font-black rounded-full bg-primary/20 text-primary border border-primary/40">أفضل قيمة</span>
+                        </div>
+
+                        <div class="flex items-baseline gap-2 mb-6">
+                            <span class="font-brand font-black text-6xl text-white">200</span>
+                            <span class="text-primary font-bold text-xl">EGP</span>
+                            <span class="text-neutral-400 text-xs font-semibold">/ شهرياً</span>
+                        </div>
+
+                        <p class="text-neutral-300 text-sm mb-6 border-b border-neutral-700/80 pb-6 leading-relaxed">
+                            الخيار الأكثر شعبية للراغبين في تحقيق نتائج سريعة وتحول حقيقي في القوة والشكل العضلي.
+                        </p>
+
+                        <ul class="space-y-3.5 text-sm text-neutral-200 mb-8">
+                            <li class="flex items-center gap-3">
+                                <i class="fa-solid fa-circle-check text-primary"></i>
+                                <span>جدول تدريب مخصص (Workout Routine)</span>
+                            </li>
+                            <li class="flex items-center gap-3">
+                                <i class="fa-solid fa-circle-check text-primary"></i>
+                                <span>
+                                    دخول كامل لصالة الحديد والأجهزة
+                                    <strong class="highlight-days">3 أيام في الأسبوع</strong>
+                                </span>
+                            </li>
+                            <li class="flex items-center gap-3">
+                                <i class="fa-solid fa-circle-check text-primary"></i>
+                                <span>متابعة شهرية للوزن ونسبة الدهون (InBody)</span>
+                            </li>
+                            <li class="flex items-center gap-3">
+                                <i class="fa-solid fa-circle-check text-primary"></i>
+                                <span>دعوة مجانية لصديق شهرياً (Free Guest Pass)</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <button onclick="openBookingModal('Pro', '200')" class="w-full py-4 rounded-xl bg-primary hover:bg-primary-dark text-white font-black text-base tracking-wide transition-all transform hover:scale-[1.02] shadow-lg shadow-primary/40 flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-bolt"></i>
+                        <span>اشترك في باقة Pro الآن</span>
+                    </button>
+                </div>
+
+                <!-- CARD: Premium Plan (250 EGP) -->
+                <div class="relative rounded-3xl bg-dark-700/80 border border-neutral-700 p-8 flex flex-col justify-between transition-all duration-300 hover:border-yellow-500/50 hover:-translate-y-1.5 reveal">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="font-bold text-lg text-neutral-300">Premium VIP</span>
+                            <span class="px-3 py-1 text-xs font-bold rounded-full bg-yellow-500/10 text-yellow-400 border border-yellow-500/30">شامل كلياً</span>
+                        </div>
+
+                        <div class="flex items-baseline gap-2 mb-6">
+                            <span class="font-brand font-black text-5xl text-white">250</span>
+                            <span class="text-primary font-bold text-lg">EGP</span>
+                            <span class="text-neutral-400 text-xs font-semibold">/ شهرياً</span>
+                        </div>
+
+                        <p class="text-neutral-400 text-sm mb-6 border-b border-neutral-800 pb-6 leading-relaxed">
+                            تجربة رياضية متكاملة للراغبين في الوصول إلى أعلى مستوى من الأداء، مع متابعة شاملة تجمع بين التدريب والتغذية والتوجيه الشخصي.
+                        </p>
+
+                        <ul class="space-y-4 text-sm text-neutral-300 mb-8">
+                            <li class="flex items-start gap-3">
+                                <i class="fa-solid fa-circle-check text-yellow-400 mt-1"></i>
+                                <span class="font-semibold text-white">جميع مميزات باقة Pro بالكامل</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <i class="fa-solid fa-circle-check text-yellow-400 mt-1"></i>
+                                <span>نظام غذائي كامل ومفصل مع مختص التغذية</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <i class="fa-solid fa-circle-check text-yellow-400 mt-1"></i>
+                                <span>جلسات تدريب وتوجيه فردي مع كابتن معتمد</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <i class="fa-solid fa-circle-check text-yellow-400 mt-1"></i>
+                                <span>تجميد الاشتراك (Freeze) لمدة <strong class="text-yellow-400">15 يوماً مجاناً</strong></span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <i class="fa-solid fa-circle-check text-yellow-400 mt-1"></i>
+                                <span>أولوية في المتابعة والدعم من فريق الجيم</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <button onclick="openBookingModal('Premium VIP', '250')" class="w-full py-4 rounded-xl bg-yellow-500 hover:bg-yellow-400 text-black font-black text-base tracking-wide transition-all transform hover:scale-[1.02] shadow-lg shadow-yellow-500/20 flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-crown"></i>
+                        <span>اشترك في Premium VIP الآن</span>
+                    </button>
+                </div>
+
+            </div>
+
+            <div class="mt-12 text-center text-xs text-neutral-500">
+                * جميع الاشتراكات لا تتطلب رسوم تسجيل إضافية. يمكنك تعديل أو ترقية باقتك في أي وقت من خلال الإدارة.
+            </div>
+        </div>
+    </section>
+
+    <!-- Interactive Tool: Maintenance Calories Calculator -->
+    <section id="bmi" class="py-20 px-4 sm:px-6 lg:px-8 bg-dark-900 border-t border-neutral-800 relative">
+        <div class="max-w-5xl mx-auto rounded-3xl bg-dark-800/80 border border-neutral-800 p-8 sm:p-12 box-glow-hover transition-all reveal">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+
+                <div class="md:col-span-5 text-right">
+                    <span class="text-primary font-bold text-xs uppercase tracking-widest block mb-2">FITNESS CALCULATOR</span>
+                    <h3 class="text-2xl sm:text-3xl font-black text-white mb-3">احسب سعرات الثبات</h3>
+                    <p class="text-neutral-400 text-sm leading-relaxed">
+                        أدخل بياناتك ومستوى نشاطك لمعرفة السعرات الحرارية التقريبية التي يحتاجها جسمك يومياً للحفاظ على وزنك الحالي.
+                    </p>
+                </div>
+
+                <div class="md:col-span-7 space-y-4">
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-neutral-300 mb-1.5">الوزن (كجم)</label>
+                            <input type="number" id="calWeight" min="20" max="400" placeholder="مثال: 75"
+                                class="w-full bg-dark-900 border border-neutral-700 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-primary text-sm font-bold">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-neutral-300 mb-1.5">الطول (سم)</label>
+                            <input type="number" id="calHeight" min="100" max="250" placeholder="مثال: 178"
+                                class="w-full bg-dark-900 border border-neutral-700 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-primary text-sm font-bold">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-neutral-300 mb-1.5">العمر (سنة)</label>
+                            <input type="number" id="calAge" min="13" max="100" placeholder="مثال: 20"
+                                class="w-full bg-dark-900 border border-neutral-700 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-primary text-sm font-bold">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-neutral-300 mb-1.5">الجنس</label>
+                            <select id="calGender" class="w-full bg-dark-900 border border-neutral-700 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-primary text-sm font-bold">
+                                <option value="male">ذكر</option>
+                                <option value="female">أنثى</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-neutral-300 mb-1.5">مستوى النشاط اليومي</label>
+                        <select id="calActivity" class="w-full bg-dark-900 border border-neutral-700 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-primary text-sm font-bold">
+                            <option value="1.2">قليل النشاط — تمرين قليل أو بدون تمرين</option>
+                            <option value="1.375">نشاط خفيف — تمرين 1–3 أيام أسبوعياً</option>
+                            <option value="1.55" selected>نشاط متوسط — تمرين 3–5 أيام أسبوعياً</option>
+                            <option value="1.725">نشاط عالي — تمرين 6–7 أيام أسبوعياً</option>
+                            <option value="1.9">نشاط شديد جداً — تدريب قوي أو عمل بدني</option>
+                        </select>
+                    </div>
+
+                    <button type="button" onclick="calculateMaintenanceCalories()"
+                        class="w-full py-3 bg-primary hover:bg-primary-dark text-white font-bold rounded-lg transition-all text-sm shadow-md shadow-primary/30">
+                        احسب سعرات الثبات الآن
+                    </button>
+
+                    <div id="calorieResultBox" class="hidden p-5 rounded-xl bg-dark-900 border border-neutral-700 text-center animate-fade-in">
+                        <div class="text-xs text-neutral-400 font-semibold">سعرات الثبات اليومية التقريبية</div>
+                        <div id="maintenanceCalories" class="text-4xl font-black text-primary my-2 font-brand">0</div>
+                        <div class="text-xs text-neutral-400 mb-3">سعرة حرارية / يوم</div>
+                        <div id="calorieRange" class="text-sm font-bold text-white"></div>
+                        <div class="mt-4 grid grid-cols-3 gap-2 text-xs">
+                            <div class="rounded-lg bg-dark-800 p-3">
+                                <div class="text-neutral-500 mb-1">تنشيف</div>
+                                <div id="cutCalories" class="font-black text-primary">0</div>
+                            </div>
+                            <div class="rounded-lg bg-dark-800 p-3">
+                                <div class="text-neutral-500 mb-1">ثبات</div>
+                                <div id="maintainCalories" class="font-black text-white">0</div>
+                            </div>
+                            <div class="rounded-lg bg-dark-800 p-3">
+                                <div class="text-neutral-500 mb-1">زيادة</div>
+                                <div id="bulkCalories" class="font-black text-emerald-400">0</div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact & Join Call to Action -->
+    <section id="contact" class="py-24 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-dark-900 via-dark-800 to-black relative">
+        <div class="max-w-6xl mx-auto">
+            <div class="rounded-3xl bg-neutral-900 border border-neutral-800 p-8 sm:p-14 relative overflow-hidden">
+
+                <div class="absolute -right-20 -bottom-20 w-80 h-80 bg-primary/20 rounded-full blur-[100px] pointer-events-none"></div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center relative z-10">
+
+                    <div>
+                        <span class="text-primary font-bold text-xs uppercase tracking-widest block mb-2">READY TO TRANSFORM?</span>
+                        <h2 class="text-3xl sm:text-5xl font-black text-white leading-tight mb-6">
+                            ابدأ رحلتك اليوم في <span class="text-primary">BE GORY GYM</span>
+                        </h2>
+                        <p class="text-neutral-300 text-base mb-8 leading-relaxed">
+                            فريقنا بانتظارك لتقديم الاستشارة المجانية وبدء خطتك الرياضية فوراً. املأ البيانات وسيقوم أحد مدربينا بالتواصل معك هاتفياً أو عبر واتساب.
+                        </p>
+
+                        <div class="space-y-4 text-sm text-neutral-300">
+                            <div class="flex items-center gap-3">
+                                <div class="w-9 h-9 rounded-lg bg-dark-700 flex items-center justify-center text-primary">
+                                    <i class="fa-solid fa-location-dot"></i>
+                                </div>
+                                <span>مكان الجيم في كنيسه اباكير و يوحنا في ابوقير </span>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <div class="w-9 h-9 rounded-lg bg-dark-700 flex items-center justify-center text-primary">
+                                    <i class="fa-solid fa-phone"></i>
+                                </div>
+                                <span dir="ltr">+201205368619 </span>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <div class="w-9 h-9 rounded-lg bg-dark-700 flex items-center justify-center text-primary">
+                                    <i class="fa-solid fa-clock"></i>
+                                </div>
+                                <span> عندنا مواعيد للبنات ومواعيد مختلفه للشباب</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-dark-800/90 p-6 sm:p-8 rounded-2xl border border-neutral-700">
+                        <form onsubmit="handleContactSubmit(event)" class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-bold text-neutral-300 mb-1.5">الاسم بالكامل</label>
+                                <input id="contactName" name="name" type="text" required placeholder="أدخل اسمك" autocomplete="name" class="w-full bg-dark-900 border border-neutral-700 rounded-lg px-4 py-3 text-white text-sm focus:outline-none focus:border-primary">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-neutral-300 mb-1.5">رقم الهاتف / واتساب</label>
+                                <input id="contactPhone" name="phone" type="tel" required placeholder="01xxxxxxxxx" autocomplete="tel" class="w-full bg-dark-900 border border-neutral-700 rounded-lg px-4 py-3 text-white text-sm focus:outline-none focus:border-primary" dir="ltr">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-neutral-300 mb-1.5">الباقة المفضلة</label>
+                                <select id="contactPlanSelect" class="w-full bg-dark-900 border border-neutral-700 rounded-lg px-4 py-3 text-white text-sm focus:outline-none focus:border-primary">
+                                    <option value="Pro - 200 EGP" selected>باقة Pro — 200 EGP (الأكثر اختياراً)</option>
+                                    <option value="Premium - 250 EGP">باقة Premium — 250 EGP</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="w-full py-3.5 bg-primary hover:bg-primary-dark text-white font-black rounded-lg transition-all text-base shadow-lg shadow-primary/40 flex items-center justify-center gap-2">
+                                <span>تأكيد الحجز وإرسال الطلب عبر واتساب</span>
+                                <i class="fa-brands fa-whatsapp text-lg"></i>
+                            </button>
+                        </form>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-black py-12 border-t border-neutral-900 text-neutral-400 text-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-6 pb-8 border-b border-neutral-800">
+
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 bg-primary rounded-lg flex items-center justify-center transform -skew-x-12">
+                        <i class="fa-solid fa-dumbbell text-white text-base transform skew-x-12"></i>
+                    </div>
+                    <span class="font-brand font-black text-xl text-white tracking-wider">
+                        BE GORY <span class="text-primary">GYM</span>
+                    </span>
+                </div>
+
+                <div class="flex items-center gap-4 text-lg">
+                    <a href="#" class="w-10 h-10 rounded-full bg-dark-700 flex items-center justify-center hover:bg-primary hover:text-white transition-colors" aria-label="Facebook">
+                        <i class="fa-brands fa-facebook-f"></i>
+                    </a>
+                    <a href="#" class="w-10 h-10 rounded-full bg-dark-700 flex items-center justify-center hover:bg-primary hover:text-white transition-colors" aria-label="Instagram">
+                        <i class="fa-brands fa-instagram"></i>
+                    </a>
+                    <a href="#" class="w-10 h-10 rounded-full bg-dark-700 flex items-center justify-center hover:bg-primary hover:text-white transition-colors" aria-label="TikTok">
+                        <i class="fa-brands fa-tiktok"></i>
+                    </a>
+                    <a href="https://wa.me/201205368619" target="_blank" rel="noopener noreferrer" class="w-10 h-10 rounded-full bg-dark-700 flex items-center justify-center hover:bg-primary hover:text-white transition-colors" aria-label="WhatsApp">
+                        <i class="fa-brands fa-whatsapp"></i>
+                    </a>
+                </div>
+            </div>
+
+            <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-neutral-500">
+                <p>© 2025 BE GORY GYM. جميع الحقوق محفوظة. BUILD YOUR BODY. BUILD YOUR POWER.</p>
+                <div class="flex gap-6">
+                    <a href="#" class="hover:text-neutral-300">الشروط والأحكام</a>
+                    <a href="#" class="hover:text-neutral-300">سياسة الخصوصية</a>
+                </div>
+            </div>
+            <div class="pt-4 text-center text-[11px] text-neutral-600">
+                تم التطوير بواسطة <span class="text-neutral-400 font-semibold">ENG MARK HALIM</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Subscription Modal Popup -->
+    <div id="bookingModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm hidden opacity-0 transition-opacity duration-300">
+        <div class="relative w-full max-w-md bg-dark-800 border border-neutral-700 rounded-3xl p-6 sm:p-8 shadow-2xl transform scale-95 transition-transform duration-300" id="modalCard">
+
+            <button onclick="closeBookingModal()" class="absolute top-5 left-5 text-neutral-400 hover:text-white text-xl">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div class="text-center mb-6">
+                <div class="w-12 h-12 rounded-full bg-primary/20 text-primary flex items-center justify-center mx-auto mb-3 text-xl">
+                    <i class="fa-solid fa-fire"></i>
+                </div>
+                <h3 class="text-2xl font-black text-white">الاشتراك في الجيم</h3>
+                <p class="text-neutral-400 text-xs mt-1">لقد اخترت الباقة المميزة التالية:</p>
+                <div class="mt-3 inline-block px-4 py-1.5 rounded-full bg-primary/10 border border-primary/30 text-primary font-bold text-sm" id="modalPlanBadge">
+                    Pro Plan — 200 EGP
+                </div>
+            </div>
+
+            <form onsubmit="handleModalSubmit(event)" class="space-y-4 text-right">
+                <div>
+                    <label class="block text-xs font-bold text-neutral-300 mb-1">الاسم الكامل</label>
+                    <input id="modalName" name="name" type="text" required placeholder="محمد أحمد" autocomplete="name" class="w-full bg-dark-900 border border-neutral-700 rounded-lg px-4 py-2.5 text-white text-sm focus:outline-none focus:border-primary">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-neutral-300 mb-1">رقم الموبايل / واتساب</label>
+                    <input id="modalPhone" name="phone" type="tel" required placeholder="01012345678" autocomplete="tel" class="w-full bg-dark-900 border border-neutral-700 rounded-lg px-4 py-2.5 text-white text-sm focus:outline-none focus:border-primary" dir="ltr">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-neutral-300 mb-1">طريقة الدفع المفضلة</label>
+                    <select class="w-full bg-dark-900 border border-neutral-700 rounded-lg px-4 py-2.5 text-white text-sm focus:outline-none focus:border-primary">
+                        <option>كاش عند أول زيارة للجيم</option>
+                        <option>فودافون كاش / إنستاباي</option>
+                        <option>فيزا / ماستركارد</option>
+                    </select>
+                </div>
+                <button type="submit" class="w-full mt-2 py-3.5 bg-primary hover:bg-primary-dark text-white font-bold rounded-lg transition-all text-sm shadow-lg shadow-primary/40">
+                    تأكيد طلب الاشتراك
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Success Toast Notification -->
+    <div id="toast" class="fixed bottom-6 left-6 z-50 bg-neutral-900 border border-primary text-white px-6 py-4 rounded-xl shadow-2xl flex items-center gap-3 transform translate-y-32 transition-transform duration-300">
+        <i class="fa-solid fa-circle-check text-primary text-xl"></i>
+        <div>
+            <div class="font-bold text-sm" id="toastTitle">تم استلام طلبك بنجاح!</div>
+            <div class="text-xs text-neutral-400">سنتواصل معك في غضون دقائق للتأكيد.</div>
+        </div>
+    </div>
+
+    <!-- Interactive JavaScript -->
+    <script>
+        (() => {
+            'use strict';
+
+            const GYM_WHATSAPP = '201205368619';
+
+            const $ = (selector, root = document) => root.querySelector(selector);
+            const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+
+            function normalizeEgyptianPhone(phone) {
+                let value = String(phone || '').replace(/[^\d+]/g, '');
+                if (value.startsWith('+20')) return value.slice(1);
+                if (value.startsWith('0020')) return value.slice(2);
+                if (value.startsWith('20')) return value;
+                if (value.startsWith('0')) return '20' + value.slice(1);
+                return value;
+            }
+
+            function isValidEgyptianPhone(phone) {
+                const normalized = normalizeEgyptianPhone(phone);
+                return /^20(10|11|12|15)\d{8}$/.test(normalized);
+            }
+
+            function openWhatsApp(message) {
+                const url = `https://wa.me/${GYM_WHATSAPP}?text=${encodeURIComponent(message)}`;
+                window.open(url, '_blank', 'noopener,noreferrer');
+            }
+
+            const mobileBtn = $('#mobileMenuBtn');
+            const mobileMenu = $('#mobileMenu');
+            const mobileLinks = $$('.mobile-link');
+
+            function setMobileMenu(open) {
+                if (!mobileMenu || !mobileBtn) return;
+                mobileMenu.classList.toggle('hidden', !open);
+                mobileMenu.setAttribute('aria-hidden', String(!open));
+                mobileBtn.setAttribute('aria-expanded', String(open));
+            }
+
+            if (mobileBtn) {
+                mobileBtn.setAttribute('aria-expanded', 'false');
+                mobileBtn.addEventListener('click', () => {
+                    const isOpen = !mobileMenu.classList.contains('hidden');
+                    setMobileMenu(!isOpen);
+                });
+            }
+
+            mobileLinks.forEach(link => {
+                link.addEventListener('click', () => setMobileMenu(false));
+            });
+
+            document.addEventListener('keydown', (event) => {
+                if (event.key === 'Escape') {
+                    setMobileMenu(false);
+                    if (typeof window.closeBookingModal === 'function') {
+                        window.closeBookingModal();
+                    }
+                }
+            });
+
+            const navbar = $('#navbar');
+            function updateNavbar() {
+                navbar?.classList.toggle('nav-scrolled', window.scrollY > 24);
+            }
+            updateNavbar();
+            window.addEventListener('scroll', updateNavbar, { passive: true });
+
+            const revealElements = $$('.reveal');
+            if ('IntersectionObserver' in window) {
+                const revealObserver = new IntersectionObserver((entries, observer) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('active');
+                            observer.unobserve(entry.target);
+                        }
+                    });
+                }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+                revealElements.forEach(el => revealObserver.observe(el));
+            } else {
+                revealElements.forEach(el => el.classList.add('active'));
+            }
+
+            function animateCounter(el) {
+                const target = Number(el.dataset.counter || 0);
+                const prefix = el.dataset.prefix || '';
+                const duration = 1400;
+                const start = performance.now();
+
+                function frame(now) {
+                    const progress = Math.min((now - start) / duration, 1);
+                    const eased = 1 - Math.pow(1 - progress, 3);
+                    const current = Math.round(target * eased);
+                    el.textContent = `${prefix}${current.toLocaleString('en-US')}`;
+                    if (progress < 1) requestAnimationFrame(frame);
+                }
+                requestAnimationFrame(frame);
+            }
+
+            const counters = $$('.counter-value');
+            if ('IntersectionObserver' in window && counters.length) {
+                const counterObserver = new IntersectionObserver((entries, observer) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            animateCounter(entry.target);
+                            observer.unobserve(entry.target);
+                        }
+                    });
+                }, { threshold: 0.6 });
+                counters.forEach(el => counterObserver.observe(el));
+            } else {
+                counters.forEach(el => {
+                    const target = Number(el.dataset.counter || 0);
+                    el.textContent = `${el.dataset.prefix || ''}${target.toLocaleString('en-US')}`;
+                });
+            }
+
+            window.calculateMaintenanceCalories = function calculateMaintenanceCalories() {
+                const weight = parseFloat($('#calWeight')?.value);
+                const height = parseFloat($('#calHeight')?.value);
+                const age = parseFloat($('#calAge')?.value);
+                const gender = $('#calGender')?.value || 'male';
+                const activity = parseFloat($('#calActivity')?.value);
+
+                const resultBox = $('#calorieResultBox');
+                const maintenanceEl = $('#maintenanceCalories');
+                const rangeEl = $('#calorieRange');
+                const cutEl = $('#cutCalories');
+                const maintainEl = $('#maintainCalories');
+                const bulkEl = $('#bulkCalories');
+
+                if (
+                    !Number.isFinite(weight) || !Number.isFinite(height) ||
+                    !Number.isFinite(age) || !Number.isFinite(activity) ||
+                    weight <= 0 || height < 100 || height > 250 ||
+                    age < 13 || age > 100
+                ) {
+                    alert('يرجى إدخال بيانات صحيحة: الوزن، الطول، والعمر.');
+                    return;
+                }
+
+                let bmr;
+                if (gender === 'male') {
+                    bmr = (10 * weight) + (6.25 * height) - (5 * age) + 5;
+                } else {
+                    bmr = (10 * weight) + (6.25 * height) - (5 * age) - 161;
+                }
+
+                const maintenance = Math.round(bmr * activity);
+                const cut = Math.max(1200, maintenance - 400);
+                const bulk = maintenance + 300;
+
+                maintenanceEl.textContent = maintenance.toLocaleString('en-US');
+                cutEl.textContent = cut.toLocaleString('en-US');
+                maintainEl.textContent = maintenance.toLocaleString('en-US');
+                bulkEl.textContent = bulk.toLocaleString('en-US');
+
+                rangeEl.textContent =
+                    `نطاق الثبات التقريبي: ${(maintenance - 100).toLocaleString('en-US')} – ${(maintenance + 100).toLocaleString('en-US')} سعرة يومياً`;
+
+                resultBox.classList.remove('hidden');
+                resultBox.classList.add('animate-fade-in');
+            };
+
+            ['calWeight', 'calHeight', 'calAge'].forEach(id => {
+                const input = document.getElementById(id);
+                input?.addEventListener('keydown', event => {
+                    if (event.key === 'Enter') {
+                        window.calculateMaintenanceCalories();
+                    }
+                });
+            });
+
+            const modal = $('#bookingModal');
+            const modalCard = $('#modalCard');
+            const modalPlanBadge = $('#modalPlanBadge');
+
+            window.openBookingModal = function openBookingModal(planName, price) {
+                if (!modal || !modalCard || !modalPlanBadge) return;
+
+                modalPlanBadge.textContent = `${planName} Plan — ${price} EGP`;
+                modal.dataset.plan = planName;
+                modal.dataset.price = price;
+
+                modal.classList.remove('hidden');
+                document.body.classList.add('overflow-hidden');
+
+                requestAnimationFrame(() => {
+                    modal.classList.remove('opacity-0');
+                    modalCard.classList.remove('scale-95');
+                    modalCard.classList.add('scale-100');
+                });
+
+                $('#modalName')?.focus();
+            };
+
+            window.closeBookingModal = function closeBookingModal() {
+                if (!modal || !modalCard) return;
+
+                modal.classList.add('opacity-0');
+                modalCard.classList.remove('scale-100');
+                modalCard.classList.add('scale-95');
+                document.body.classList.remove('overflow-hidden');
+
+                setTimeout(() => modal.classList.add('hidden'), 300);
+            };
+
+            modal?.addEventListener('click', event => {
+                if (event.target === modal) window.closeBookingModal();
+            });
+
+            let toastTimer;
+            window.showToast = function showToast(message) {
+                const toast = $('#toast');
+                const title = $('#toastTitle');
+                if (!toast) return;
+
+                if (title && message) title.textContent = message;
+                toast.classList.remove('translate-y-32');
+
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => {
+                    toast.classList.add('translate-y-32');
+                }, 4500);
+            };
+
+            window.handleModalSubmit = function handleModalSubmit(event) {
+                event.preventDefault();
+
+                const name = $('#modalName')?.value.trim();
+                const phone = $('#modalPhone')?.value.trim();
+                const plan = modal?.dataset.plan || 'Pro';
+                const price = modal?.dataset.price || '200';
+
+                if (!name || !isValidEgyptianPhone(phone)) {
+                    alert('من فضلك أدخل الاسم ورقم موبايل مصري صحيح.');
+                    return;
+                }
+
+                const message =
+                    `🔥 طلب اشتراك جديد في BE GORY GYM\n\n` +
+                    `الاسم: ${name}\n` +
+                    `رقم الهاتف: ${phone}\n` +
+                    `الباقة: ${plan}\n` +
+                    `السعر: ${price} EGP شهرياً\n\n` +
+                    `أرغب في تأكيد الاشتراك ومعرفة التفاصيل.`;
+
+                window.closeBookingModal();
+                window.showToast('جاري فتح واتساب لتأكيد الاشتراك...');
+                openWhatsApp(message);
+            };
+
+            window.handleContactSubmit = function handleContactSubmit(event) {
+                event.preventDefault();
+
+                const name = $('#contactName')?.value.trim();
+                const phone = $('#contactPhone')?.value.trim();
+                const plan = $('#contactPlanSelect')?.value || 'غير محددة';
+
+                if (!name || !isValidEgyptianPhone(phone)) {
+                    alert('من فضلك أدخل الاسم ورقم موبايل مصري صحيح.');
+                    return;
+                }
+
+                const message =
+                    `🔥 حجز جديد - BE GORY GYM\n\n` +
+                    `الاسم: ${name}\n` +
+                    `رقم الهاتف: ${phone}\n` +
+                    `الباقة: ${plan}\n\n` +
+                    `أرغب في تأكيد الحجز والاشتراك في الجيم.`;
+
+                window.showToast('جاري فتح واتساب لتأكيد الحجز...');
+                openWhatsApp(message);
+            };
+
+            $$('#plans button[onclick^="openBookingModal"]').forEach(button => {
+                button.addEventListener('click', () => {
+                    const planSelect = $('#contactPlanSelect');
+                    if (!planSelect) return;
+
+                    const onclick = button.getAttribute('onclick') || '';
+                    const match = onclick.match(/openBookingModal\('([^']+)',\s*'([^']+)'\)/);
+                    if (!match) return;
+
+                    const planName = match[1];
+                    const price = match[2];
+                    const option = [...planSelect.options].find(opt =>
+                        opt.value.toLowerCase().startsWith(planName.toLowerCase())
+                    );
+                    if (option) planSelect.value = option.value;
+                });
+            });
+
+            $$('footer a[href="#"]').forEach(link => {
+                link.addEventListener('click', event => event.preventDefault());
+            });
+
+            const footerYear = $('footer p');
+            if (footerYear) {
+                footerYear.innerHTML = footerYear.innerHTML.replace(/\b20\d{2}\b/, new Date().getFullYear());
+            }
+        })();
+    </script>
+</body>
+</html>
