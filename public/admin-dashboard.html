@@ -41,7 +41,7 @@
                     <thead>
                         <tr>
                             <th></th><th>Member ID</th><th>الاسم</th><th>الهاتف</th><th>الباقة</th>
-                            <th>البداية</th><th>النهاية</th><th>المتبقي</th><th>الحالة</th><th>إجراءات</th>
+                            <th>البداية</th><th>النهاية</th><th>المتبقي</th><th>الحالة</th><th>حصة اليوم</th><th>إجراءات</th>
                         </tr>
                     </thead>
                     <tbody id="membersTableBody"></tbody>
@@ -118,11 +118,27 @@
         </div>
     </div>
 
+    <!-- Member sessions modal -->
+    <div class="modal-overlay" id="sessionsModal">
+        <div class="modal-box">
+            <h2>حصص الشهر — <span id="sessionsMemberName"></span></h2>
+            <div style="display:flex; gap:10px; align-items:center; margin:12px 0;">
+                <input type="month" id="sessionsMonth" dir="ltr">
+                <strong id="sessionsCount"></strong>
+            </div>
+            <div class="session-cal" id="sessionsCal"></div>
+            <div class="modal-actions">
+                <button type="button" class="btn-secondary" id="closeSessionsBtn">إغلاق</button>
+            </div>
+        </div>
+    </div>
+
     <div class="toast" id="toast"></div>
 
 <script>
 const $ = (s, r=document) => r.querySelector(s);
 let allMembers = [];
+let loggedToday = new Set();
 
 function showToast(msg) {
     const t = $('#toast');
@@ -168,6 +184,8 @@ async function loadStats() {
 async function loadMembers(q = '') {
     const url = q ? `/api/members?q=${encodeURIComponent(q)}` : '/api/members';
     allMembers = await api(url);
+    const day = await api('/api/sessions/day');
+    loggedToday = new Set(day.memberIds);
     renderMembers(allMembers);
 }
 
@@ -189,6 +207,11 @@ function renderMembers(members) {
             <td>${m.endDate}</td>
             <td>${m.remainingDays >= 0 ? m.remainingDays : 0}</td>
             <td><span class="status-badge ${s.cls}">${s.text}</span></td>
+            <td>${loggedToday.has(m.memberId)
+                ? `<span class="status-badge status-ACTIVE">تم تسجيلها</span> <button class="btn-sm danger" onclick="undoSession('${m.memberId}')" title="إلغاء حصة اليوم"><i class="fa-solid fa-rotate-left"></i></button>`
+                : `<button class="btn-sm" style="background:var(--primary); border-color:var(--primary);" onclick="logSession('${m.memberId}')" title="تسجيل حصة اليوم"><i class="fa-solid fa-check"></i> تسجيل حصة</button>`}
+                <button class="btn-sm" onclick="openSessionsModal('${m.memberId}')" title="سجل الحصص"><i class="fa-solid fa-calendar-days"></i></button>
+            </td>
             <td>
                 <button class="btn-sm" onclick="editMember('${m.memberId}')" title="تعديل البيانات"><i class="fa-solid fa-pen"></i></button>
                 <button class="btn-sm" onclick="openProgramModal('${m.memberId}')" title="برنامج التمرين"><i class="fa-solid fa-dumbbell"></i></button>
@@ -316,6 +339,59 @@ form.addEventListener('submit', async (e) => {
         showToast(err.message);
     }
 });
+
+// -----------------------------
+// Training sessions (one per member per day)
+// -----------------------------
+window.logSession = async function (memberId) {
+    try {
+        const s = await api('/api/sessions', { method: 'POST', body: JSON.stringify({ memberId }) });
+        showToast(`تم تسجيل الحصة (${s.used}/${s.total})`);
+        loadMembers($('#searchInput').value.trim());
+    } catch (e) { showToast(e.message); }
+};
+
+window.undoSession = async function (memberId) {
+    if (!confirm('إلغاء حصة اليوم لهذا العضو؟')) return;
+    try {
+        await api('/api/sessions', { method: 'DELETE', body: JSON.stringify({ memberId }) });
+        showToast('تم إلغاء الحصة');
+        loadMembers($('#searchInput').value.trim());
+    } catch (e) { showToast(e.message); }
+};
+
+const sessionsModal = $('#sessionsModal');
+let sessionsMemberId = null;
+
+async function renderSessions() {
+    const month = $('#sessionsMonth').value;
+    if (!month) return;
+    const s = await api(`/api/sessions/member/${encodeURIComponent(sessionsMemberId)}?month=${month}`);
+    $('#sessionsCount').textContent = `${s.used} / ${s.total} — المتبقي ${s.remaining}`;
+    const cal = $('#sessionsCal');
+    cal.innerHTML = '';
+    const done = new Set(s.days);
+    for (let d = 1; d <= s.total; d++) {
+        const key = `${month}-${String(d).padStart(2, '0')}`;
+        const cell = document.createElement('div');
+        cell.className = 'session-day' + (done.has(key) ? ' done' : '');
+        cell.textContent = d;
+        cal.appendChild(cell);
+    }
+}
+
+window.openSessionsModal = function (memberId) {
+    const m = allMembers.find(x => x.memberId === memberId);
+    if (!m) return;
+    sessionsMemberId = memberId;
+    $('#sessionsMemberName').textContent = `${m.name} (${m.memberId})`;
+    $('#sessionsMonth').value = new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Cairo' }).slice(0, 7);
+    sessionsModal.classList.add('show');
+    renderSessions().catch(e => showToast(e.message));
+};
+$('#sessionsMonth').addEventListener('change', () => renderSessions().catch(e => showToast(e.message)));
+$('#closeSessionsBtn').addEventListener('click', () => sessionsModal.classList.remove('show'));
+sessionsModal.addEventListener('click', (e) => { if (e.target === sessionsModal) sessionsModal.classList.remove('show'); });
 
 $('#logoutBtn').addEventListener('click', async () => {
     await api('/api/auth/logout', { method: 'POST' });

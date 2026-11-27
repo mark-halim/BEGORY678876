@@ -8,20 +8,23 @@ if (!MONGODB_URI) {
         'FATAL: MONGODB_URI is not set. Add it to your .env file (or your host\'s ' +
         'Environment Variables) with your MongoDB Atlas connection string.'
     );
-    process.exit(1);
 }
 
-const client = new MongoClient(MONGODB_URI);
+const client = MONGODB_URI ? new MongoClient(MONGODB_URI) : null;
 let db = null;
 
 async function connectDB() {
     if (db) return db;
+    if (!client) throw new Error('MONGODB_URI is not set');
     await client.connect();
     db = client.db('gym_portal');
 
     // Helpful indexes — created once, safe to call every boot (no-op if they exist).
     await db.collection('members').createIndex({ member_id: 1 }, { unique: true });
     await db.collection('workouts').createIndex({ member_id: 1 });
+
+    // One session per member per day, enforced by the database.
+    await db.collection('sessions').createIndex({ member_id: 1, date: 1 }, { unique: true });
 
     console.log('Connected to MongoDB Atlas.');
     return db;

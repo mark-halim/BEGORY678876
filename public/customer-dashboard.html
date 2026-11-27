@@ -56,6 +56,19 @@
         </div>
 
         <div class="card" style="margin-bottom: 24px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+                <h2 class="section-title" style="margin:0;">حصصي التدريبية</h2>
+                <input type="month" id="sessMonth" dir="ltr">
+            </div>
+            <div class="grid grid-3" style="margin-bottom:16px;">
+                <div class="card" style="text-align:center;"><h3>المستخدمة</h3><div class="stat green" id="sessUsed">--</div></div>
+                <div class="card" style="text-align:center;"><h3>المتبقية</h3><div class="stat yellow" id="sessRemaining">--</div></div>
+                <div class="card" style="text-align:center;"><h3>إجمالي الشهر</h3><div class="stat" id="sessTotal">--</div></div>
+            </div>
+            <div class="session-cal" id="sessCal"></div>
+        </div>
+
+        <div class="card" style="margin-bottom: 24px;">
             <h2 class="section-title">برنامجي التدريبي</h2>
             <div class="program-box" id="programBox">لسه مفيش برنامج تدريبي متحدد من الإدارة.</div>
         </div>
@@ -186,6 +199,27 @@ async function loadProfile() {
         ? me.assignedProgram
         : 'لسه مفيش برنامج تدريبي متحدد من الإدارة.';
 }
+
+async function loadSessions() {
+    const month = $('#sessMonth').value;
+    const s = await api('/api/sessions/me' + (month ? `?month=${month}` : ''));
+    if (!$('#sessMonth').value) $('#sessMonth').value = s.month;
+    $('#sessUsed').textContent = s.used;
+    $('#sessRemaining').textContent = s.remaining;
+    $('#sessTotal').textContent = s.total;
+    const cal = $('#sessCal');
+    cal.innerHTML = '';
+    const done = new Set(s.days);
+    for (let d = 1; d <= s.total; d++) {
+        const key = `${s.month}-${String(d).padStart(2, '0')}`;
+        const cell = document.createElement('div');
+        cell.className = 'session-day' + (done.has(key) ? ' done' : '');
+        cell.title = done.has(key) ? 'حضرت' : '';
+        cell.textContent = d;
+        cal.appendChild(cell);
+    }
+}
+$('#sessMonth').addEventListener('change', () => loadSessions().catch(e => showToast(e.message)));
 
 function renderAvatar(photoDataUrl) {
     const img = $('#avatarImg');
@@ -361,6 +395,7 @@ $('#removePhotoBtn').addEventListener('click', async () => {
     try {
         await loadProfile();
         await loadWorkouts();
+        await loadSessions();
         $('#app').style.display = 'block';
     } catch (e) {
         // redirected already on 401

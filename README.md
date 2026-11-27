@@ -39,3 +39,11 @@ public/          portal pages and styles
 ```
 
 Built by [Mark Halim](https://github.com/markhalim641-sys).
+
+## Monthly training sessions
+
+Every trainee gets one session per calendar day of the month (28/29/30/31). The captain (admin) logs a session per trainee per day from the admin dashboard (one per day max, enforced by a unique DB index). Trainees see used / remaining / total and a calendar of attended days in the member portal. API: `GET /api/sessions/me`, `POST /api/sessions`, `DELETE /api/sessions`, `GET /api/sessions/member/:id`, `GET /api/sessions/day`.
+
+## Deploying on Vercel
+
+`api/index.js` + `vercel.json` expose the Express app as a serverless function and `public/` is served statically. Set the `MONGODB_URI` (MongoDB Atlas, allow access from `0.0.0.0/0`) and `JWT_SECRET` environment variables in the Vercel project settings.

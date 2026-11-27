@@ -204,6 +204,10 @@ router.put('/:memberId', requireAuth, requireRole('admin'), async (req, res) => 
             { member_id: currentMemberId },
             { $set: { member_id: finalMemberId } }
         );
+        await getDB().collection('sessions').updateMany(
+            { member_id: currentMemberId },
+            { $set: { member_id: finalMemberId } }
+        );
     }
 
     const row = await findMemberByMemberId(finalMemberId);
@@ -216,6 +220,7 @@ router.delete('/:memberId', requireAuth, requireRole('admin'), async (req, res) 
     if (!existing) return res.status(404).json({ error: 'Member not found' });
 
     await getDB().collection('members').deleteOne({ member_id: memberId });
+    await getDB().collection('sessions').deleteMany({ member_id: memberId });
     res.json({ ok: true });
 });
 

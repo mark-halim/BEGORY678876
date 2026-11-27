@@ -169,3 +169,12 @@ tr:hover td { background: rgba(255,255,255,.02); }
     white-space: pre-wrap; font-size: .88rem; line-height: 1.8; color: #ddd;
 }
 textarea#programTextarea { min-height: 220px; font-family: inherit; resize: vertical; }
+
+/* Monthly sessions calendar */
+.session-cal { display:grid; grid-template-columns: repeat(7, 1fr); gap:8px; max-width:460px; margin:0 auto; }
+.session-day {
+    aspect-ratio: 1; display:flex; align-items:center; justify-content:center;
+    border-radius:10px; background: var(--dark-900); border:1px solid #1c1c22;
+    color:#777; font-weight:700; font-size:.85rem;
+}
+.session-day.done { background: var(--primary); border-color: var(--primary); color:#fff; }
