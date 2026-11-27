@@ -1,6 +1,9 @@
 const jwt = require('jsonwebtoken');
 
-const JWT_SECRET = process.env.JWT_SECRET || 'CHANGE_THIS_SECRET_BEFORE_PRODUCTION';
+const JWT_SECRET = process.env.SESSION_SECRET || process.env.JWT_SECRET;
+if (!JWT_SECRET) {
+    throw new Error('SESSION_SECRET (or JWT_SECRET) must be set');
+}
 const COOKIE_NAME = 'gym_session';
 
 function signToken(payload) {

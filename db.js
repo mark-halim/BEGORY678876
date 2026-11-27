@@ -37,14 +37,20 @@ function getDB() {
 
 // -----------------------------------------------------------------------
 // Admin credentials
-// The two admin IDs live only as bcrypt hashes on the server — never sent
-// to, or derived from, the frontend. Backend is the sole source of truth
-// for role determination (per spec section 15).
+// Admin login IDs come from the ADMIN_IDS environment variable
+// (comma-separated, never stored in the code or the repo). They are
+// hashed in memory at boot; the backend is the sole source of truth for
+// role determination.
 // -----------------------------------------------------------------------
-const ADMIN_PLAINTEXT_IDS = [
-    { key: 'admin1', id: '!SS!!ER@NM$^N^RK' },
-    { key: 'admin2', id: 'M#R$KHALI&^M' },
-];
+const ADMIN_PLAINTEXT_IDS = (process.env.ADMIN_IDS || '')
+    .split(',')
+    .map(x => x.trim())
+    .filter(Boolean)
+    .map((id, i) => ({ key: 'admin' + (i + 1), id }));
+
+if (!ADMIN_PLAINTEXT_IDS.length) {
+    console.error('WARNING: ADMIN_IDS is not set. Nobody can log in as admin.');
+}
 
 const ADMIN_HASHES = ADMIN_PLAINTEXT_IDS.map(a => ({
     key: a.key,

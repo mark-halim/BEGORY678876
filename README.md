@@ -46,4 +46,4 @@ Every trainee gets one session per calendar day of the month (28/29/30/31). The 
 
 ## Deploying on Vercel
 
-`api/index.js` + `vercel.json` expose the Express app as a serverless function and `public/` is served statically. Set the `MONGODB_URI` (MongoDB Atlas, allow access from `0.0.0.0/0`) and `JWT_SECRET` environment variables in the Vercel project settings.
+`api/index.js` + `vercel.json` expose the Express app as a serverless function and `public/` is served statically. Set the `MONGODB_URI` (MongoDB Atlas, allow access from `0.0.0.0/0`) and `SESSION_SECRET` and `ADMIN_IDS` (comma-separated admin login IDs) environment variables in the Vercel project settings.
