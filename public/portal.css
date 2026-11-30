@@ -197,3 +197,6 @@ textarea#programTextarea { min-height: 220px; font-family: inherit; resize: vert
     .topbar.container { padding-left:16px; padding-right:16px; gap:10px; flex-wrap:wrap; }
     .section-title { overflow-wrap:anywhere; }
 }
+
+.session-pick.pending { opacity:.7; }
+.session-pick { touch-action:manipulation; -webkit-tap-highlight-color:transparent; }
