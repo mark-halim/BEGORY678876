@@ -58,12 +58,12 @@
         <div class="card" style="margin-bottom: 24px;">
             <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
                 <h2 class="section-title" style="margin:0;">حصصي التدريبية</h2>
-                <input type="month" id="sessMonth" dir="ltr">
+                <span id="sessRange" dir="ltr" style="color:#999; font-size:.85rem;"></span>
             </div>
             <div class="grid grid-3" style="margin-bottom:16px;">
                 <div class="card" style="text-align:center;"><h3>المستخدمة</h3><div class="stat green" id="sessUsed">--</div></div>
                 <div class="card" style="text-align:center;"><h3>المتبقية</h3><div class="stat yellow" id="sessRemaining">--</div></div>
-                <div class="card" style="text-align:center;"><h3>إجمالي الشهر</h3><div class="stat" id="sessTotal">--</div></div>
+                <div class="card" style="text-align:center;"><h3>إجمالي الحصص</h3><div class="stat" id="sessTotal">--</div></div>
             </div>
             <div class="session-cal" id="sessCal"></div>
         </div>
@@ -201,25 +201,24 @@ async function loadProfile() {
 }
 
 async function loadSessions() {
-    const month = $('#sessMonth').value;
-    const s = await api('/api/sessions/me' + (month ? `?month=${month}` : ''));
-    if (!$('#sessMonth').value) $('#sessMonth').value = s.month;
+    const s = await api('/api/sessions/me');
+    $('#sessRange').textContent = `${s.start} → ${s.end}`;
     $('#sessUsed').textContent = s.used;
     $('#sessRemaining').textContent = s.remaining;
     $('#sessTotal').textContent = s.total;
     const cal = $('#sessCal');
     cal.innerHTML = '';
     const done = new Set(s.days);
-    for (let d = 1; d <= s.total; d++) {
-        const key = `${s.month}-${String(d).padStart(2, '0')}`;
+    const [y, m, d0] = s.start.split('-').map(Number);
+    for (let i = 0; i < s.total; i++) {
+        const key = new Date(Date.UTC(y, m - 1, d0 + i)).toISOString().slice(0, 10);
         const cell = document.createElement('div');
         cell.className = 'session-day' + (done.has(key) ? ' done' : '');
-        cell.title = done.has(key) ? 'حضرت' : '';
-        cell.textContent = d;
+        cell.title = done.has(key) ? 'حضرت' : key;
+        cell.innerHTML = `<span>${Number(key.slice(8))}</span><small>${key.slice(5, 7)}/${key.slice(8)}</small>`;
         cal.appendChild(cell);
     }
 }
-$('#sessMonth').addEventListener('change', () => loadSessions().catch(e => showToast(e.message)));
 
 function renderAvatar(photoDataUrl) {
     const img = $('#avatarImg');
