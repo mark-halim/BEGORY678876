@@ -2,26 +2,31 @@ const express = require('express');
 const router = express.Router();
 const { getDB, findMemberByMemberId } = require('../db');
 const { requireAuth, requireRole } = require('../middleware/auth');
-const { todayStr, isValidDate, isValidMonth, summarize } = require('../lib/sessions');
+const { todayStr, isValidDate, summarizeWindow, windowFor } = require('../lib/sessions');
 
-function pickMonth(req) {
-    const month = req.query.month || todayStr().slice(0, 7);
-    return isValidMonth(month) ? month : null;
-}
-
-async function monthSummary(memberId, month) {
+// Sessions of a member inside their 30-day window (starts on the subscription start date).
+async function windowSummary(member) {
+    if (!member.start_date || !isValidDate(member.start_date)) return null;
+    const w = windowFor(member.start_date);
     const rows = await getDB()
         .collection('sessions')
-        .find({ member_id: memberId, date: { $gte: month + '-01', $lte: month + '-31' } })
+        .find({ member_id: member.member_id, date: { $gte: w.start, $lte: w.end } })
         .toArray();
-    return summarize(month, rows.map(r => r.date));
+    return summarizeWindow(member.start_date, rows.map(r => r.date));
 }
 
-// Member: own sessions for a month (default: current month)
+async function summaryOr400(member, res) {
+    const s = await windowSummary(member);
+    if (!s) { res.status(400).json({ error: 'Member has no valid subscription start date' }); return null; }
+    return s;
+}
+
+// Member: own sessions for the 30-day subscription window
 router.get('/me', requireAuth, requireRole('customer'), async (req, res) => {
-    const month = pickMonth(req);
-    if (!month) return res.status(400).json({ error: 'month must be YYYY-MM' });
-    res.json(await monthSummary(req.user.memberId, month));
+    const member = await findMemberByMemberId(req.user.memberId);
+    if (!member) return res.status(404).json({ error: 'Member not found' });
+    const s = await summaryOr400(member, res);
+    if (s) res.json(s);
 });
 
 // Admin: member ids already logged on a day (default: today), for the admin UI
@@ -32,13 +37,12 @@ router.get('/day', requireAuth, requireRole('admin'), async (req, res) => {
     res.json({ date, memberIds: rows.map(r => r.member_id) });
 });
 
-// Admin: sessions of one member for a month
+// Admin: sessions of one member for the 30-day subscription window
 router.get('/member/:memberId', requireAuth, requireRole('admin'), async (req, res) => {
-    const month = pickMonth(req);
-    if (!month) return res.status(400).json({ error: 'month must be YYYY-MM' });
     const member = await findMemberByMemberId(req.params.memberId);
     if (!member) return res.status(404).json({ error: 'Member not found' });
-    res.json(await monthSummary(member.member_id, month));
+    const s = await summaryOr400(member, res);
+    if (s) res.json(s);
 });
 
 // Admin: log one session (max one per member per day)
@@ -55,6 +59,13 @@ router.post('/', requireAuth, requireRole('admin'), async (req, res) => {
 
     const member = await findMemberByMemberId(memberId);
     if (!member) return res.status(404).json({ error: 'Member not found' });
+    if (!member.start_date || !isValidDate(member.start_date)) {
+        return res.status(400).json({ error: 'Member has no valid subscription start date' });
+    }
+    const w = windowFor(member.start_date);
+    if (date < w.start || date > w.end) {
+        return res.status(400).json({ error: `Date must be within the 30-day window ${w.start} to ${w.end}` });
+    }
 
     try {
         await getDB().collection('sessions').insertOne({
@@ -69,19 +80,21 @@ router.post('/', requireAuth, requireRole('admin'), async (req, res) => {
         }
         throw err;
     }
-    res.status(201).json(await monthSummary(member.member_id, date.slice(0, 7)));
+    res.status(201).json(await windowSummary(member));
 });
 
 // Admin: undo a logged session (mistake)
 router.delete('/', requireAuth, requireRole('admin'), async (req, res) => {
     const { memberId } = req.body || {};
     const date = req.body?.date || todayStr();
-    if (!memberId || !isValidDate(date)) {
+    if (!memberId || typeof memberId !== 'string' || !isValidDate(date)) {
         return res.status(400).json({ error: 'memberId and a valid date are required' });
     }
-    const r = await getDB().collection('sessions').deleteOne({ member_id: memberId, date });
+    const member = await findMemberByMemberId(memberId);
+    if (!member) return res.status(404).json({ error: 'Member not found' });
+    const r = await getDB().collection('sessions').deleteOne({ member_id: member.member_id, date });
     if (!r.deletedCount) return res.status(404).json({ error: 'No session on that day' });
-    res.json(await monthSummary(memberId, date.slice(0, 7)));
+    res.json(await windowSummary(member));
 });
 
 module.exports = router;
