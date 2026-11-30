@@ -369,30 +369,38 @@ function addDaysStr(dateStr, n) {
     return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10);
 }
 
-let sessionState = null;      // last known window summary for the open member
-const pendingDays = new Set(); // dates with a request in flight (blocks only that date)
+let sessionState = null;        // server-confirmed window summary for the open member
+const pending = new Map();      // date -> true (add) / false (remove): optimistic changes still in flight
 let membersDirty = false;
+
+// What the screen shows: confirmed server days plus the optimistic changes still in flight.
+function viewDays() {
+    const days = new Set(sessionState.days);
+    pending.forEach((add, d) => { if (add) days.add(d); else days.delete(d); });
+    return days;
+}
 
 function paintSessions() {
     const s = sessionState;
     if (!s) return;
     const todayKey = new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Cairo' });
+    const done = viewDays();
+    const used = done.size;
     $('#sessionsRange').textContent = `${s.start} → ${s.end}`;
-    $('#sessionsCount').textContent = `المسجل: ${s.used} من ${s.total} حصة · المتبقي: ${s.remaining}`;
+    $('#sessionsCount').textContent = `المسجل: ${used} من ${s.total} حصة · المتبقي: ${Math.max(s.total - used, 0)}`;
     const cal = $('#sessionsCal');
     cal.innerHTML = '';
-    const done = new Set(s.days);
     for (let i = 0; i < s.total; i++) {
         const key = addDaysStr(s.start, i);
         const isDone = done.has(key);
         const future = key > todayKey;
         const cell = document.createElement('button');
         cell.type = 'button';
-        cell.className = 'session-day session-pick' + (isDone ? ' done' : '') + (future ? ' future' : '') + (key === todayKey ? ' today' : '') + (pendingDays.has(key) ? ' pending' : '');
+        cell.className = 'session-day session-pick' + (isDone ? ' done' : '') + (future ? ' future' : '') + (key === todayKey ? ' today' : '') + (pending.has(key) ? ' pending' : '');
         cell.disabled = future;
         cell.title = key;
         cell.innerHTML = `<span>${Number(key.slice(8))}</span><small>${key.slice(5, 7)}/${key.slice(8)}</small>`;
-        cell.addEventListener('click', () => toggleSessionDay(key, isDone));
+        cell.addEventListener('click', () => toggleSessionDay(key));
         cal.appendChild(cell);
     }
 }
@@ -402,37 +410,43 @@ async function renderSessions() {
     paintSessions();
 }
 
-function applyLocal(date, add) {
+// Apply one date's confirmed result to the confirmed state (never replace it with another request's snapshot).
+function confirmDay(date, present) {
     const days = new Set(sessionState.days);
-    if (add) days.add(date); else days.delete(date);
-    const arr = [...days].sort();
-    sessionState = { ...sessionState, days: arr, used: arr.length, remaining: Math.max(sessionState.total - arr.length, 0) };
+    if (present) days.add(date); else days.delete(date);
+    sessionState = { ...sessionState, days: [...days].sort() };
 }
 
-async function toggleSessionDay(date, isDone) {
-    if (pendingDays.has(date) || !sessionState) return; // no double registration of the same day
-    if (isDone && !confirm(`إلغاء حصة يوم ${date}؟`)) return;
+async function toggleSessionDay(date) {
+    if (pending.has(date) || !sessionState) return; // one request per date at a time
+    const wasDone = viewDays().has(date);
+    if (wasDone && !confirm(`إلغاء حصة يوم ${date}؟`)) return;
     const memberId = sessionsMemberId;
-    const before = sessionState;
-    pendingDays.add(date);
-    applyLocal(date, !isDone);      // instant feedback
+    pending.set(date, !wasDone);   // instant feedback
     paintSessions();
+    let needSync = false;
     try {
-        const s = await api('/api/sessions', { method: isDone ? 'DELETE' : 'POST', body: JSON.stringify({ memberId, date }) });
-        if (memberId === sessionsMemberId) sessionState = s; // server truth, no extra round trip
+        await api('/api/sessions', { method: wasDone ? 'DELETE' : 'POST', body: JSON.stringify({ memberId, date }) });
+        if (memberId === sessionsMemberId) confirmDay(date, !wasDone);
         membersDirty = true;
     } catch (e) {
-        if (memberId === sessionsMemberId) {
-            if (/already logged/.test(e.message) || /No session on that day/.test(e.message)) {
-                try { await renderSessions(); } catch (_) {}
-            } else {
-                sessionState = before; // roll back
-            }
-        }
+        // failed: nothing to confirm; the date reverts when its pending entry is removed below
+        if (/already logged/.test(e.message)) { if (memberId === sessionsMemberId) confirmDay(date, true); }
+        else if (/No session on that day/.test(e.message)) { if (memberId === sessionsMemberId) confirmDay(date, false); }
+        else needSync = true;
         showToast(e.message);
     } finally {
-        pendingDays.delete(date);
-        if (memberId === sessionsMemberId) paintSessions();
+        if (memberId === sessionsMemberId) {
+            pending.delete(date);
+            paintSessions();
+            // once everything has settled, quietly re-check against the server (off the tap path)
+            if (pending.size === 0 && (needSync || true)) {
+                const snapshot = sessionsMemberId;
+                api(`/api/sessions/member/${encodeURIComponent(snapshot)}`).then(srv => {
+                    if (snapshot === sessionsMemberId && pending.size === 0) { sessionState = srv; paintSessions(); }
+                }).catch(() => {});
+            }
+        }
     }
 }
 
@@ -446,6 +460,7 @@ window.openSessionsModal = function (memberId) {
     if (!m) return;
     sessionsMemberId = memberId;
     sessionState = null;
+    pending.clear();
     $('#sessionsCal').innerHTML = '';
     $('#sessionsMemberName').textContent = `${m.name} (${m.memberId})`;
     sessionsModal.classList.add('show');
