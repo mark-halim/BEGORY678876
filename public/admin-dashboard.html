@@ -363,15 +363,19 @@ window.undoSession = async function (memberId) {
 
 const sessionsModal = $('#sessionsModal');
 let sessionsMemberId = null;
-let sessionSaving = false;
 
 function addDaysStr(dateStr, n) {
     const [y, m, d] = dateStr.split('-').map(Number);
     return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10);
 }
 
-async function renderSessions() {
-    const s = await api(`/api/sessions/member/${encodeURIComponent(sessionsMemberId)}`);
+let sessionState = null;      // last known window summary for the open member
+const pendingDays = new Set(); // dates with a request in flight (blocks only that date)
+let membersDirty = false;
+
+function paintSessions() {
+    const s = sessionState;
+    if (!s) return;
     const todayKey = new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Cairo' });
     $('#sessionsRange').textContent = `${s.start} → ${s.end}`;
     $('#sessionsCount').textContent = `المسجل: ${s.used} من ${s.total} حصة · المتبقي: ${s.remaining}`;
@@ -384,7 +388,7 @@ async function renderSessions() {
         const future = key > todayKey;
         const cell = document.createElement('button');
         cell.type = 'button';
-        cell.className = 'session-day session-pick' + (isDone ? ' done' : '') + (future ? ' future' : '') + (key === todayKey ? ' today' : '');
+        cell.className = 'session-day session-pick' + (isDone ? ' done' : '') + (future ? ' future' : '') + (key === todayKey ? ' today' : '') + (pendingDays.has(key) ? ' pending' : '');
         cell.disabled = future;
         cell.title = key;
         cell.innerHTML = `<span>${Number(key.slice(8))}</span><small>${key.slice(5, 7)}/${key.slice(8)}</small>`;
@@ -393,32 +397,62 @@ async function renderSessions() {
     }
 }
 
+async function renderSessions() {
+    sessionState = await api(`/api/sessions/member/${encodeURIComponent(sessionsMemberId)}`);
+    paintSessions();
+}
+
+function applyLocal(date, add) {
+    const days = new Set(sessionState.days);
+    if (add) days.add(date); else days.delete(date);
+    const arr = [...days].sort();
+    sessionState = { ...sessionState, days: arr, used: arr.length, remaining: Math.max(sessionState.total - arr.length, 0) };
+}
+
 async function toggleSessionDay(date, isDone) {
-    if (sessionSaving) return;
-    sessionSaving = true;
+    if (pendingDays.has(date) || !sessionState) return; // no double registration of the same day
+    if (isDone && !confirm(`إلغاء حصة يوم ${date}؟`)) return;
+    const memberId = sessionsMemberId;
+    const before = sessionState;
+    pendingDays.add(date);
+    applyLocal(date, !isDone);      // instant feedback
+    paintSessions();
     try {
-        if (isDone) {
-            if (!confirm(`إلغاء حصة يوم ${date}؟`)) return;
-            await api('/api/sessions', { method: 'DELETE', body: JSON.stringify({ memberId: sessionsMemberId, date }) });
-        } else {
-            await api('/api/sessions', { method: 'POST', body: JSON.stringify({ memberId: sessionsMemberId, date }) });
+        const s = await api('/api/sessions', { method: isDone ? 'DELETE' : 'POST', body: JSON.stringify({ memberId, date }) });
+        if (memberId === sessionsMemberId) sessionState = s; // server truth, no extra round trip
+        membersDirty = true;
+    } catch (e) {
+        if (memberId === sessionsMemberId) {
+            if (/already logged/.test(e.message) || /No session on that day/.test(e.message)) {
+                try { await renderSessions(); } catch (_) {}
+            } else {
+                sessionState = before; // roll back
+            }
         }
-        await renderSessions();
-        loadMembers($('#searchInput').value.trim()).catch(() => {});
-    } catch (e) { showToast(e.message); }
-    finally { sessionSaving = false; }
+        showToast(e.message);
+    } finally {
+        pendingDays.delete(date);
+        if (memberId === sessionsMemberId) paintSessions();
+    }
+}
+
+function closeSessions() {
+    sessionsModal.classList.remove('show');
+    if (membersDirty) { membersDirty = false; loadMembers($('#searchInput').value.trim()).catch(() => {}); }
 }
 
 window.openSessionsModal = function (memberId) {
     const m = allMembers.find(x => x.memberId === memberId);
     if (!m) return;
     sessionsMemberId = memberId;
+    sessionState = null;
+    $('#sessionsCal').innerHTML = '';
     $('#sessionsMemberName').textContent = `${m.name} (${m.memberId})`;
     sessionsModal.classList.add('show');
     renderSessions().catch(e => showToast(e.message));
 };
-$('#closeSessionsBtn').addEventListener('click', () => sessionsModal.classList.remove('show'));
-sessionsModal.addEventListener('click', (e) => { if (e.target === sessionsModal) sessionsModal.classList.remove('show'); });
+$('#closeSessionsBtn').addEventListener('click', closeSessions);
+sessionsModal.addEventListener('click', (e) => { if (e.target === sessionsModal) closeSessions(); });
 
 $('#logoutBtn').addEventListener('click', async () => {
     await api('/api/auth/logout', { method: 'POST' });
